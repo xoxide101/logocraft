@@ -2,6 +2,7 @@
  "name": "LogoCraft",
  "icon": "🔰",
  "about": "Logos and seals",
+ "details": "Logos, seals, stamps, badges and app icons with layers: start from a template (seal, rubber stamp, badge, emblem, monogram, retro) and export for print and the web.",
  "group": "Make and design",
  "order": 20,
  "entry": "index.html",
