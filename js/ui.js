@@ -1540,11 +1540,16 @@
     b.addEventListener('mousedown', (e) => e.preventDefault());
     return b;
   }
-  function colorButton(label, icon, start, none, apply) {
+  function colorButton(label, icon, start, none, apply, pair) {   // pair(text, back): White on black / Black on white
     const b = iconButton(label, icon, '<i class="pc-bar"></i>'), bar = b.querySelector('.pc-bar');
     bar.style.background = start;
     const pick = (c) => { closePop(); if (c) bar.style.background = c; apply(c); };
     b.onclick = () => {
+      const T = window.CraftColorTool; if (T) {   // the Craft colour tool (the same everywhere); the swatches below when it is not there
+        if (typeof closePop === 'function') closePop();
+        T.open({ anchor: b, value: bar.style.background || start, visual: 'office', alpha: false, auto: none ? '#ffffff' : false, autoLabel: 'None', extras: !!pair }).then((c) => { if (!c) return; if (c.auto) return pick(''); if (c.extra && pair) { closePop(); bar.style.background = c.back; return pair(c.text, c.back); } pick(c.hex); });
+        return;
+      }
       const p = popAt(b, `<h6>${label}</h6><div class="sw">${PALETTE.map((c) => `<button type="button" title="${c}" data-c="${c}" style="background:${c}"></button>`).join('')}</div><div class="act">${none ? '<button type="button" data-none>None</button>' : ''}<label>More colours…<input type="color"></label></div>`,
         (e) => { const s2 = e.target.closest('[data-c]'); if (s2) pick(s2.dataset.c); if (e.target.closest('[data-none]')) pick(''); });
       if (p) p.querySelector('input').onchange = (e) => pick(e.target.value);
@@ -1561,7 +1566,7 @@
     return b;
   }
   const COLOR_TEXT = colorButton('Text colour', '<path d="M7 15 12 3l5 12M8.7 11h6.6"/>', '#e8483f', false, (c) => format({ fill: c }));
-  const COLOR_HL = colorButton('Highlight', '<path d="m7 14 7-7 3 3-7 7H7Z"/><path d="m14 7 2-2 3 3-2 2"/>', '#fff176', true, (c) => format({ highlight: c }));
+  const COLOR_HL = colorButton('Highlight', '<path d="m7 14 7-7 3 3-7 7H7Z"/><path d="m14 7 2-2 3 3-2 2"/>', '#fff176', true, (c) => format({ highlight: c }), (tx, bk) => format({ fill: tx, highlight: bk }));
   const COLOR_LINE = colorButton('Outline colour', '<path d="M7 15 12 3l5 12M8.7 11h6.6" stroke-dasharray="2 1.5"/>', '#222222', true, (c) => { if (c) { lastOutline = c; format({ outlineColor: c }); } else format({ outline: false }); });
   const CASE_BTN = menuButton('Change case', '<text x="11.5" y="16.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="currentColor" stroke="none">Aa</text>',
     [['upper', 'UPPERCASE'], ['lower', 'lowercase'], ['title', 'Title Case'], ['sentence', 'Sentence case']], changeCase);
